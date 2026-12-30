@@ -1,3 +1,8 @@
+import numpy as np
+import pandas as pd
+from scipy import stats
+
+df = pd.read_csv('data/aapl_with_returns.csv')
 
 prices = df['Close'].values
 returns = np.log(prices[1:] / prices[:-1])
