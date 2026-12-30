@@ -1,3 +1,15 @@
+import numpy as np
+import pandas as pd
+from scipy import stats
+
+df = pd.read_csv('data/aapl_with_returns.csv')
+
+prices = df['Close'].values
+returns = np.log(prices[1:] / prices[:-1])
+split = int(len(returns) * 0.80)
+test_returns = returns[split:]
+backtest_var_95 = np.percentile(returns[:split], 5)
+num_breaches = (test_returns < backtest_var_95).sum()
 
 n = len(test_returns)
 x = int(num_breaches)
