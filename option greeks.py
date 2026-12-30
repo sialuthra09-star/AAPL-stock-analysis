@@ -63,7 +63,7 @@ def analyze_greeks_time(S, K, r, sigma, n_points=100):
 
     return pd.DataFrame(data)
 
-def plot_greeks(strikes_df, time_df, S, K, T, save_path='results/option_sensitivity.png'):
+def plot_greeks(strikes_df, time_df, S, K, T, save_path='results/option_greeks.png'):
     """Plot Greeks analysis"""
     fig, axes = plt.subplots(3, 2, figsize=(14, 12))
 
