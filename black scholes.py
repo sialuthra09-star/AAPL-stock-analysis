@@ -49,7 +49,7 @@ def analyze_option_chain(S, r, sigma, T, n_strikes=21):
         'Put_Time_Value': put_prices - put_intrinsic
     })
 
-def plot_bs(option_chain, S, K, T, r, sigma, save_path='results/option_sensitivity.png'):
+def plot_bs(option_chain, S, K, T, r, sigma, save_path='results/black_scholes_sensitivity.png'):
     """Plot Black-Scholes analysis"""
     fig, axes = plt.subplots(2, 2, figsize=(14, 10))
 
