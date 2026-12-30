@@ -1,6 +1,6 @@
 # AAPL Quantitative Risk Analysis and Hedging Framework
 
-Sia Luthra · Python · Data: 26 Aug 2024 to 21 Aug 2026 (499 trading days)
+ Data: 26 Aug 2024 to 21 Aug 2026 (499 trading days)
 
 ## Overview
 
