@@ -1,4 +1,4 @@
-
+import numpy as np
 # Illustrative option parameters
 stock_price = 175
 strike_price = 180
