@@ -1,246 +1,222 @@
-AAPL Quantitative Risk Analysis and Hedging Framework
-Measuring, Validating, Stress-Testing, and Managing Single-Stock Risk Using Statistical and
-Derivative-Pricing Models
-Prepared by: Sia Luthra | Date: August 2026
-1. Project Overview
-This project is an independent, Python-based quantitative risk analysis of Apple Inc. (AAPL) common stock.
-It uses approximately two years of daily historical market data to build an end-to-end workflow that
-measures the stock's return and volatility behaviour, quantifies potential portfolio losses, statistically
-validates those risk estimates, stress-tests them against historical extreme events, and evaluates a
-representative options-based hedge. The work is an academic and analytical exercise — it does not predict
-AAPL's future price and is not a live trading, forecasting, or investment-advisory system.
-2. Objective
-The objective was to move beyond calculating risk statistics in isolation and instead build a coherent
-workflow that mirrors how a risk function would actually use them — to measure risk, check whether that
-measurement is trustworthy, examine how it holds up in extreme conditions, and assess a practical option
-for managing it. Specifically, the project set out to answer:
-• How has AAPL's stock behaved historically, and are its daily returns normally distributed?
-• How persistent is AAPL's volatility — do turbulent periods continue, or dissipate quickly?
-• For a hypothetical portfolio, how much capital could be at risk under normal and adverse
-conditions (Value at Risk and Expected Shortfall)?
-• Do the estimated risk figures hold up when tested against real out-of-sample data (backtesting)?
-• How large could losses be under genuine historical worst-case scenarios (stress testing)?
-• What would an AAPL-linked option be worth, and how sensitive is that value to changes in market
-conditions?
-• Could a protective option position meaningfully offset downside losses, and at what cost?
-3. Methodology
-The analysis followed a sequential, modular pipeline, with each stage building on the outputs of the
-previous one:
-• Data collection and cleaning — sourcing daily AAPL price data via the yfinance library.
-• Return-distribution analysis — computing daily log returns and testing their statistical properties.
-• Volatility modelling — estimating how volatility evolves over time using a GARCH(1,1) model, and
-simulating future price paths using Geometric Brownian Motion (GBM).
-• Portfolio risk quantification — estimating Value at Risk (VaR) and Expected Shortfall (ES) both
-directly from historical returns and via Monte Carlo simulation.
-• Risk validation — backtesting the historical VaR estimate against out-of-sample data using the
-Kupiec proportion-of-failures test.
-• Stress testing — applying the worst historical daily return scenarios to a hypothetical position to
-assess tail losses beyond VaR.
-• Options analysis — pricing a representative European option using Black–Scholes and Monte Carlo
-simulation, and calculating the Option Greeks.
-• Hedging case study — evaluating how a protective put position would affect the profit-and-loss
-profile of a hypothetical AAPL holding.
-4. Tools and Technologies
-The project was implemented as a Python-based codebase. Key libraries used include:
-Category Tools / Libraries
-Programming language Python
-Numerical computing NumPy, SciPy
-Data handling Pandas
-Volatility modelling ARCH
-Visualization Matplotlib, Seaborn
-Data source Yahoo Finance (via yfinance)
-5. Analysis, Models, and Methods Applied
-5.1 Data and Return Distribution Analysis
-Daily AAPL data covering 499 trading days, from 26 August 2024 to 21 August 2026, was analysed. Daily
-log returns were calculated and their statistical distribution was examined. The returns showed a positive
-skew and pronounced excess kurtosis, together with a normality test result indicating a significant and
-clear departure from a normal (bell-curve) distribution. In practical terms, most days show relatively small
-movements, but large moves — in both directions — occur more often than a normal-distribution
-assumption would suggest, which has direct implications for how risk should be measured.
-5.2 Volatility Modelling: GBM and GARCH(1,1)
-Geometric Brownian Motion (GBM) was used to simulate 1,000 possible one-year future price paths for
-AAPL, based on its estimated annualised drift and volatility — producing a distribution of plausible
-outcomes rather than a single forecast. A GARCH(1,1) model was separately applied to test whether
-AAPL's volatility is constant or tends to cluster over time. The model's alpha and beta coefficients were
-both statistically significant, together indicating strong volatility persistence: periods of elevated volatility
-tend to continue rather than dissipate immediately. The model's mean-return parameter, by contrast,
-was not statistically significant, indicating that GARCH did not find a reliable average daily drift distinct
-from noise — the model's value lies in its volatility estimate, not in forecasting returns.
-5.3 Portfolio Risk Quantification: VaR and Expected Shortfall
-Value at Risk (VaR) was estimated in two ways for a hypothetical $100,000 AAPL position: directly from
-the empirical distribution of historical daily returns, and via 10,000 Monte Carlo simulations built from
-the sample's estimated daily mean and volatility. Expected Shortfall (ES) was also estimated from the
-Monte Carlo simulations, giving the average loss in the scenarios beyond the VaR threshold. Reporting
-both a historical and a simulation-based estimate, side by side, allows the two to be cross-checked against
-one another rather than relying on a single method.
-5.4 Risk Validation: VaR Backtesting
-A risk estimate is only useful if it can be shown to hold up against real data. The sample was split 80/20
-into a training period (397 observations) and an out-of-sample testing period (100 observations). The 95%
-historical VaR estimated from the training period was then tested against the 100 out-of-sample days by
-counting how many days the actual loss exceeded the VaR threshold (“breaches”), and comparing the
-observed breach rate to the theoretically expected rate using the Kupiec proportion-of-failures test.
-5.5 Historical Stress Testing
-Beyond statistical VaR, the five worst historical daily returns in the sample were applied directly to the
-hypothetical $100,000 position to show what genuine historical tail events would have meant in dollar
-terms — a complement to VaR that does not rely on distributional assumptions.
-5.6 Options Analysis: Black–Scholes, Monte Carlo, and the Greeks
-A representative European option was priced using both the Black–Scholes analytical formula and a
-100,000-path Monte Carlo simulation, using illustrative input parameters independent of the GBM-
-simulated AAPL price levels above. The Option Greeks — Delta, Gamma, Vega, Theta, and Rho — were
-then calculated to characterise how the option's value would respond to changes in the underlying price,
-volatility, time to expiry, and interest rates, and this sensitivity analysis was extended across a range of
-strike prices and maturities.
-5.7 Illustrative Put-Hedge Case Study
-To connect the options analysis back to portfolio risk, a hypothetical 100-share AAPL holding was paired
-with a protective put position, and the resulting profit-and-loss profile was compared with and without
-the hedge across a range of possible terminal stock prices. Note that because the illustrative put strike
-($180) sits above the assumed entry price ($175), the put is already in-the-money at initiation; this
-example should therefore be read as an illustrative hedging case study rather than a conventional out-of-
-the-money protective-put structure.
-6. Key Results and Findings
-6.1 Return Distribution Statistics
-Metric Value
-Mean daily log return 0.0637%
-Daily standard deviation (volatility) 1.81%
-Skewness 0.2728
-Excess kurtosis 10.2349
-Minimum daily return −9.7013%
-Maximum daily return +14.2617%
-Historical 95% VaR (1-day) −2.7670%
-Historical 99% VaR (1-day) −5.1107%
-Normality test p-value 0.0000 (significant deviation from normal
-distribution)
-6.2 GBM Simulation Parameters
-Parameter Value
-Starting price $309.35
-Annualised drift 15.89%
-Annualised volatility 28.76%
-Number of simulated paths 1,000
-Simulation horizon 1 year
-6.3 GARCH(1,1) Volatility Parameters
-Parameter Estimate Statistical Significance
-Mean (μ) ≈ 0.000660 p ≈ 0.37 (not significant)
-Omega (ω) 3.2753 × 10⁻⁵ —
-Alpha (α₁) 0.1000 p ≈ 0.0125 (significant)
-Beta (β₁) 0.8000 p ≈ 4.7 × 10⁻¹⁰⁶ (significant)
-Persistence (α + β) 0.90 —
-6.4 Monte Carlo Portfolio Risk (10,000 simulations, $100,000 position)
-Metric 1-Day Estimate
-95% Value at Risk (VaR) $2,925.44
-99% Value at Risk (VaR) $4,148.19
-95% Expected Shortfall (ES) $3,655.80
-99% Expected Shortfall (ES) $4,754.49
-These figures are model-based estimates derived from the sample's historical mean and volatility, not guarantees
-of maximum possible loss.
-6.5 VaR Backtest Results
-Metric Value
-Training observations 397
-Testing observations (out-of-sample) 100
-95% historical VaR (from training data) −2.9584%
-Expected breaches (at 95% confidence) 5
-Actual breaches observed 3
-Actual breach rate 3.00%
-Kupiec LR statistic 0.9769
-Kupiec p-value 0.3230
-A Kupiec p-value of 0.3230 indicates no statistically significant evidence that the observed breach frequency
-differed from the expected 5% rate in this test sample — this supports, but does not prove, the reliability of the VaR
-estimate.
-6.6 Historical Stress Test (Five Worst Historical Daily Returns)
-Scenario Return Loss ($100,000 position) Remaining Value
-1 −9.70% $9,245.62 $90,754.38
-2 −7.64% $7,353.86 $92,646.14
-3 −7.57% $7,288.73 $92,711.27
-4 −6.31% $6,117.77 $93,882.23
-5 −5.13% $4,998.18 $95,001.82
-6.7 Option Pricing Results
-Input parameters: stock price $175, strike price $180, time to expiry 0.25 years, risk-free rate 5%, volatility
-25%.
-Option Type Black–Scholes Price Monte Carlo Price MC 95% CI Probability
-ITM
-Call $7.50 $7.4973 (SE $0.0406) $7.4177 – $7.5769 42.54%
-Option Type Black–Scholes Price Monte Carlo Price MC 95% CI Probability
-ITM
-Put $10.24 $10.2378 (SE $0.0406) $10.1583 – $10.3174 57.46%
-The Monte Carlo estimates (100,000 simulations) are extremely close to the Black–Scholes values, providing an
-independent numerical cross-check under the same model assumptions.
-6.8 Option Greeks
-Greek Call Put
-Delta 0.474936 −0.525064
-Gamma 0.018201 0.018201
-Vega 0.348385 0.348385
-Theta −0.058085 −0.033734
-Rho 0.189092 −0.255318
-Sensitivity was also examined across a range of strike prices and maturities to observe how the Greeks
-evolve as these inputs change.
-6.9 Illustrative Put-Hedge Case Study
-Hypothetical position: 100 AAPL shares at an entry price of $175 (initial value $17,500), hedged with a put
-at a $180 strike priced at $10.2378 per share (total premium $1,023.78).
-Terminal Price Unhedged P&L Put Payoff Hedged P&L
-$140 −$3,500 $4,000 −$523.78
-$150 −$2,500 $3,000 −$523.78
-$160 −$1,500 $2,000 −$523.78
-$170 −$500 $1,000 −$523.78
-$175 $0 $500 −$523.78
-$180 $500 $0 −$523.78
-$190 $1,500 $0 +$476.22
-$200 $2,500 $0 +$1,476.22
-The put position caps downside losses at approximately $523.78 across all terminal prices at or below the
-$180 strike, in exchange for the $1,023.78 upfront premium; above the strike, the hedged position forgoes
-the put's cost but keeps the underlying stock's upside. This illustrates the basic cost-versus-protection
-trade-off of hedging, rather than a claim that hedging is unconditionally beneficial.
-7. Practical and Real-World Relevance
-The project does not forecast AAPL's future price or manage any actual portfolio. Its demonstrated
-contribution is turning raw market data into measurable risk information — estimating potential losses,
-validating those estimates against real data, examining extreme scenarios, and evaluating how a
-derivative position could offset downside exposure. This workflow is directly relevant to:
-• Market risk analysts — measuring and validating VaR and Expected Shortfall for a position.
-• Quantitative and quantitative risk analysts — combining statistical, stochastic, and simulation-
-based methods to characterise an asset's risk profile.
-• Portfolio managers — understanding potential loss exposure and volatility persistence for a
-holding.
-• Risk managers — stress-testing risk estimates against genuine historical extreme events.
-• Derivatives and options analysts — pricing options, calculating sensitivities, and assessing hedge
-cost-effectiveness.
-8. My Specific Contribution
-I independently designed and built the full analytical workflow described in this document. This included:
-• Sourcing and cleaning approximately two years of daily AAPL market data via yfinance.
-• Conducting return-distribution analysis, including volatility, skewness, kurtosis, and normality
-diagnostics.
-• Implementing GBM price-path simulation and a GARCH(1,1) volatility model, and interpreting
-parameter significance.
-• Estimating historical and Monte Carlo VaR and Expected Shortfall for a hypothetical portfolio.
-• Designing and running the VaR backtest, including the train/test split and the Kupiec test
-calculation and interpretation.
-• Constructing the historical stress test using the sample's worst observed daily returns.
-• Implementing Black–Scholes and Monte Carlo option pricing, the Option Greeks, and
-strike/maturity sensitivity analysis.
-• Building and interpreting the illustrative put-hedge case study, including identifying and noting the
-in-the-money technical caveat.
-• Writing the full Python codebase using NumPy, Pandas, SciPy, ARCH, Matplotlib, and Seaborn.
-9. Limitations
-• The analysis is based on roughly two years of daily data and does not incorporate intraday data,
-macroeconomic indicators, or company-specific fundamentals.
-• The GARCH model's mean-return parameter was not statistically significant, so the model's reliable
-contribution is to volatility estimation rather than return forecasting.
-• The backtest is based on a relatively small out-of-sample window (100 trading days); a non-
-significant Kupiec test result in this sample does not guarantee the VaR model would remain well-
-calibrated over a longer period or a different market regime.
-• VaR and Expected Shortfall are model- and sample-based estimates; actual losses in future adverse
-conditions could differ from these figures.
-• The options-pricing example uses illustrative input parameters that are independent of the GBM-
-simulated AAPL price levels used elsewhere in the project.
-• The put-hedge case study uses a strike price above the assumed entry price, meaning the put is in-
-the-money at initiation; it should be read as an illustrative example rather than a conventional out-
-of-the-money hedge structure.
-• The project is an academic and analytical exercise; it is not a predictive, automated, or production-
-deployed trading or investment system, and does not constitute investment advice.
-10. Conclusion
-This project builds a complete quantitative risk workflow for a single volatile stock: historical data is used
-to characterise return behaviour, model volatility persistence, and estimate potential portfolio losses
-through both historical and Monte Carlo Value at Risk and Expected Shortfall. Those risk estimates are
-then validated through out-of-sample backtesting and stress-tested against genuine historical extreme
-events, before the analysis extends into derivatives — pricing a representative option, calculating its
-sensitivities, and evaluating an illustrative hedge against the underlying position. Rather than predicting
-AAPL's future price, the project demonstrates how statistical and simulation-based methods can turn raw
-market data into risk information that is measured, checked, stress-tested, and connected to a practical
-risk-management decision 
+# AAPL Quantitative Risk Analysis and Hedging Framework
+
+Sia Luthra · Python · Data: 26 Aug 2024 to 21 Aug 2026 (499 trading days)
+
+## Overview
+
+This project measures the market risk of a $100,000 position in Apple Inc. (AAPL) using two years of daily price data. It covers the full risk workflow: analysing how the stock's returns behave, modelling volatility, estimating potential losses with Value at Risk (VaR) and Expected Shortfall (ES), testing those estimates on out-of-sample data, stress-testing the position against the worst observed days, and evaluating option-based hedging.
+
+The project is an analytical exercise. It does not forecast Apple's share price and is not investment advice.
+
+## Data
+
+Daily adjusted prices for AAPL were downloaded from Yahoo Finance using `yfinance` for fixed dates (26 August 2024 to 21 August 2026), so every result in this document can be reproduced. Daily log returns were calculated from closing prices.
+
+## Repository Structure
+
+| Order | File | Purpose | Output |
+|---|---|---|---|
+| 1 | `data collection.py` | Downloads daily AAPL prices | `data/aapl_historical.csv` |
+| 2 | `log return analysis.py` | Calculates log returns and their statistical properties | `return_distribution.png` |
+| 3 | `gbm sde.py` | Simulates future price paths with Geometric Brownian Motion | `gbm_paths.png` |
+| 4 | `garch volatility.py` | Models time-varying volatility with GARCH(1,1) | `garch_volatility.png` |
+| 5 | `monte carlo risk.py` | Estimates one-day VaR and Expected Shortfall by simulation | `monte_carlo_var.png` |
+| 6 | `Var Backsetting.py` | Backtests historical VaR on out-of-sample data | printed results |
+| 7 | `Kupiec Var backset.py` | Tests the backtest result statistically (Kupiec test) | printed results |
+| 8 | `historical stress testing.py` | Applies the five worst historical days to the position | printed results |
+| 9 | `black scholes.py` | Prices European options with Black–Scholes | `black_scholes_sensitivity.png` |
+| 10 | `monte carlo option.py` | Prices the same options by Monte Carlo simulation | `monte_carlo_option_pricing.png` |
+| 11 | `option greeks.py` | Calculates the option Greeks across strikes and maturities | `option_greeks.png` |
+| 12 | `Protective Put Hedge Case Study.py` | Compares a stock position with and without a protective put | printed results |
+
+## Methodology and Results
+
+### 1. Return Distribution
+
+Most standard risk models assume returns follow a normal distribution. This step tests that assumption for Apple.
+
+![AAPL daily log return distribution and normality checks](return_distribution.png)
+
+The top-left panel shows daily returns over time, with the largest moves concentrated in April 2025. The histogram (top right) compares actual returns with a fitted normal curve: the data has a sharper peak and heavier tails. The Q-Q plot (bottom left) confirms this, with points moving away from the straight line at both ends. The 30-day rolling volatility (bottom right) rises sharply in spring 2025 before settling.
+
+| Metric | Value |
+|---|---|
+| Mean daily log return | 0.064% |
+| Daily volatility | 1.81% (28.8% annualised) |
+| Skewness | 0.27 |
+| Excess kurtosis | 10.23 |
+| Worst day | −9.70% (3 April 2025) |
+| Best day | +14.26% (9 April 2025) |
+| Historical 95% one-day VaR | 2.77% (≈ $2,729 on $100,000) |
+| Historical 99% one-day VaR | 5.11% (≈ $4,982 on $100,000) |
+| Normality test (D'Agostino–Pearson) p-value | < 0.001 |
+
+Normality is clearly rejected. The excess kurtosis of 10.2 means extreme days occur far more often than a normal distribution predicts: six days moved by more than three standard deviations, against about one expected. The largest fall and the largest gain came within a week of each other, around the US tariff announcements of April 2025.
+
+### 2. Price Simulation (Geometric Brownian Motion)
+
+Geometric Brownian Motion (GBM) models the price as a trend plus random daily shocks. 1,000 one-year paths were simulated from the latest price, using the annualised drift and volatility estimated from the data.
+
+![GBM simulated price paths for AAPL](gbm_paths.png)
+
+The chart shows 50 of the simulated paths, the mean path with a 95% band, the distribution of prices after one year, and the 10th, 50th and 90th percentile paths. The right-skewed terminal distribution is typical of GBM, as prices cannot fall below zero.
+
+| Parameter | Value |
+|---|---|
+| Starting price | $309.12 |
+| Annualised drift | 15.89% |
+| Annualised volatility | 28.76% |
+| Simulated price after one year (10th / 50th / 90th percentile) | $249.83 / $364.30 / $522.10 |
+| Paths ending below the starting price | 29.7% |
+
+GBM assumes normally distributed returns, which Section 1 rejects, so these paths illustrate the range of outcomes rather than forecast them.
+
+### 3. Volatility Modelling (GARCH(1,1))
+
+A GARCH(1,1) model estimates each day's volatility from the previous day's return shock and the previous day's volatility. It tests whether volatility is constant or clusters over time. The model is fitted on returns in percent, as raw daily returns are too small for the optimiser to estimate reliably.
+
+![GARCH(1,1) conditional volatility and residual diagnostics](garch_volatility.png)
+
+Estimated daily volatility peaks at 5.4% around 10 April 2025, roughly three times its average of 1.7%, and then decays gradually. The volatility bands (middle left) widen in turbulent periods and narrow in calm ones. The standardised residuals in the bottom row are closer to normal than raw returns but still show some extreme values.
+
+| Parameter | Estimate | p-value |
+|---|---|---|
+| Mean (μ) | 0.070% per day | 0.33 |
+| Omega (ω) | 0.1469 | 0.11 |
+| Alpha (α₁) | 0.0810 | 0.005 |
+| Beta (β₁) | 0.8744 | < 0.001 |
+| Persistence (α + β) | 0.955 | |
+| Half-life of a volatility shock | ≈ 15 trading days | |
+| Long-run volatility | 1.81% daily (28.8% annualised) | |
+
+Both α and β are significant, and persistence of 0.955 means volatility shocks fade slowly: half of a spike remains after about three weeks. The mean is not significant, so the model is useful for measuring risk rather than predicting the direction of returns. The long-run volatility implied by the model matches the sample volatility.
+
+### 4. Value at Risk and Expected Shortfall
+
+VaR is the loss that should not be exceeded on a given share of days; a 99% one-day VaR should be exceeded on about one day in 100. Expected Shortfall is the average loss on the days beyond the VaR. Both were estimated for a $100,000 position from 10,000 simulated days, using the sample mean and volatility under a normal distribution, and compared with Apple's historical returns.
+
+![Monte Carlo VaR and Expected Shortfall for a $100,000 position](monte_carlo_var.png)
+
+The panels show the simulated loss distribution with the 95% and 99% VaR marked, the distribution of portfolio values after one day, the cumulative loss distribution, and the 95% VaR over 1, 5, 10 and 21 trading days. VaR grows roughly with the square root of the horizon.
+
+| One-day measure ($100,000) | Monte Carlo (normal) | Historical |
+|---|---|---|
+| 95% VaR | $2,891.61 | $2,729 |
+| 99% VaR | $4,055.65 | $4,982 |
+| 95% Expected Shortfall | $3,626.34 | |
+| 99% Expected Shortfall | $4,705.85 | |
+
+The normal model slightly overstates risk at 95% but understates it at 99%, where the historical estimate is about 19% higher. This pattern is characteristic of fat-tailed returns: more quiet days and more extreme days than a normal distribution allows.
+
+### 5. VaR Backtesting
+
+The sample was split into a 397-day estimation period and a 100-day test period. The 95% historical VaR from the estimation period was compared with actual returns in the test period, counting each day the loss exceeded the VaR as a breach. The Kupiec proportion-of-failures test checks whether the number of breaches is consistent with the expected 5%.
+
+| Metric | Value |
+|---|---|
+| Estimation / test period | 397 / 100 days |
+| 95% historical VaR (estimation period) | −2.96% |
+| Expected breaches | 5 |
+| Actual breaches | 3 (3.0%) |
+| Kupiec LR statistic | 0.977 |
+| Kupiec p-value | 0.323 |
+
+With a p-value of 0.32, there is no statistical evidence that the VaR was miscalibrated. Given the short test window, the result supports the estimate but cannot confirm it.
+
+### 6. Historical Stress Testing
+
+The five worst daily returns in the sample were applied to the $100,000 position.
+
+| Scenario | Daily return | Loss | Remaining value |
+|---|---|---|---|
+| 1 (3 April 2025) | −9.70% | $9,245.62 | $90,754.38 |
+| 2 | −7.64% | $7,353.86 | $92,646.14 |
+| 3 | −7.57% | $7,288.73 | $92,711.27 |
+| 4 | −6.31% | $6,117.78 | $93,882.22 |
+| 5 | −5.13% | $4,998.19 | $95,001.81 |
+
+All five losses exceed the 99% VaR from both methods. The worst day's loss is 2.3 times the normal-model 99% VaR, which shows why stress tests are used alongside VaR.
+
+### 7. Option Pricing
+
+European call and put options were priced with the Black–Scholes formula and with a 100,000-path Monte Carlo simulation. The inputs are illustrative: stock price $175, strike $180, three months to expiry, 5% risk-free rate and 25% volatility.
+
+![Black-Scholes option prices across strikes and maturities](black_scholes_sensitivity.png)
+
+Call prices fall and put prices rise as the strike increases. Time value is highest when the strike is close to the stock price, and both options gain value with longer maturity and higher volatility.
+
+![Monte Carlo option pricing and convergence to Black-Scholes](monte_carlo_option_pricing.png)
+
+The simulation panels show the distribution of terminal stock prices and option payoffs, and how the Monte Carlo price and its standard error converge as the number of simulations grows.
+
+| Option | Black–Scholes | Monte Carlo | 95% confidence interval | Probability in the money |
+|---|---|---|---|---|
+| Call | $7.48 | $7.4973 (SE $0.0406) | $7.4177 – $7.5769 | 42.5% |
+| Put | $10.24 | $10.2378 (SE $0.0406) | $10.1583 – $10.3174 | 57.5% |
+
+The two methods agree within a few cents, validating the simulation against the analytical solution.
+
+### 8. Option Greeks
+
+The Greeks measure how an option's value responds to changes in the stock price (Delta, Gamma), volatility (Vega), time (Theta) and interest rates (Rho).
+
+| Greek | Call | Put |
+|---|---|---|
+| Delta | 0.4749 | −0.5251 |
+| Gamma | 0.0182 | 0.0182 |
+| Vega (per 1% volatility) | 0.3484 | 0.3484 |
+| Theta (per day) | −0.0581 | −0.0337 |
+| Rho (per 1% rate) | 0.1891 | −0.2553 |
+
+![Option Greeks across strikes and time to expiry](option_greeks.png)
+
+Gamma and Vega peak near the current stock price, where the option is most sensitive, and are identical for calls and puts. Theta is negative throughout, reflecting the daily loss of time value, and Vega increases with time to expiry.
+
+### 9. Protective Put Case Study
+
+A position of 100 shares bought at $175 ($17,500) was combined with a put at a $180 strike, costing $10.24 per share ($1,023.78 in total). Profit and loss at expiry was compared with and without the put.
+
+| Price at expiry | Unhedged P&L | Put payoff | Hedged P&L |
+|---|---|---|---|
+| $140 | −$3,500 | $4,000 | −$523.78 |
+| $150 | −$2,500 | $3,000 | −$523.78 |
+| $160 | −$1,500 | $2,000 | −$523.78 |
+| $170 | −$500 | $1,000 | −$523.78 |
+| $175 | $0 | $500 | −$523.78 |
+| $180 | $500 | $0 | −$523.78 |
+| $190 | $1,500 | $0 | +$476.22 |
+| $200 | $2,500 | $0 | +$1,476.22 |
+
+The put caps the maximum loss at $523.78 regardless of how far the price falls, at the cost of a lower gain when the price rises. Because the strike is above the purchase price, the put is in the money at inception, so this is an illustration of the cost-versus-protection trade-off rather than a typical hedge.
+
+## Key Findings
+
+1. **Apple's returns are strongly non-normal.** Excess kurtosis of 10.2 and a decisive rejection of normality show that extreme daily moves occur far more often than standard models assume.
+2. **Normal-based VaR understates tail risk.** At the 99% level, the normal model's one-day VaR ($4,056) is about 19% below the historical estimate ($4,982), and the worst observed loss ($9,246) is 2.3 times the model's estimate.
+3. **Volatility clusters and persists.** GARCH persistence of 0.955 implies that a volatility shock takes about 15 trading days to halve, so periods of high risk tend to last for weeks.
+4. **The historical VaR held up out of sample.** It produced 3 breaches against 5 expected in 100 test days, and the Kupiec test did not reject it (p = 0.32).
+5. **Options can cap downside risk at a known cost.** In the case study, a protective put limited the maximum loss to $524 in exchange for a $1,024 premium.
+
+## Conclusion
+
+The central result is that risk measures built on the normal distribution understate the losses Apple can suffer on its worst days. A risk manager relying only on a normal-based VaR would hold too little capital against extreme moves such as April 2025. The analysis supports using historical or fat-tailed models, combining VaR with stress testing, and recognising that volatility persists after a shock. The options work shows how that tail risk can be reduced, and what the protection costs.
+
+## Limitations
+
+- The analysis covers one stock over two years of daily data and does not include intraday data, other assets or company fundamentals.
+- The Monte Carlo VaR and GBM simulation assume normally distributed returns, which the data rejects. Fat-tailed models, such as GARCH with Student-t errors, are a natural extension.
+- The backtest uses a 100-day test window, which limits the power of the Kupiec test.
+- Option examples use illustrative inputs rather than Apple's market price and implied volatility.
+- This is an analytical project, not a forecasting or trading system, and not investment advice.
+
+## How to Run
+
+```
+pip install -r requirements.txt
+python "data collection.py"
+python "log return analysis.py"
+```
+
+`log return analysis.py` creates `data/aapl_with_returns.csv`, which the remaining scripts use. Each script can then be run individually, for example `python "garch volatility.py"`. Charts are saved to `results/`.
+
+**Libraries:** NumPy, Pandas, SciPy, ARCH, Matplotlib, Seaborn, yfinance.
