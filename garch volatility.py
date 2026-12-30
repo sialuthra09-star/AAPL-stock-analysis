@@ -3,8 +3,6 @@ import numpy as np
 import matplotlib.pyplot as plt
 from scipy import stats
 import os
-import warnings
-warnings.filterwarnings('ignore')
 
 plt.style.use('seaborn-v0_8')
 
@@ -15,8 +13,12 @@ def fit_garch_model(returns, p=1, q=1):
     print(f"Fitting GARCH({p},{q}) model...")
     returns_clean = returns.dropna()
 
-    model = arch_model(returns_clean, mean='Constant', vol='GARCH', p=p, q=q)
-    results = model.fit(disp='off', show_warning=False)
+    # Fit on returns in % (x100): raw daily returns (~0.02) are too small for the optimiser,
+    # which otherwise stops at its starting values (alpha=0.10, beta=0.80).
+    model = arch_model(returns_clean * 100, mean='Constant', vol='GARCH', p=p, q=q)
+    results = model.fit(disp='off')
+    if results.convergence_flag != 0:
+        raise RuntimeError('GARCH optimiser did not converge')
 
     print(f"\nGARCH Model Results:")
     print(results.summary())
@@ -27,7 +29,7 @@ def plot_garch(results, returns, save_path='results/garch_volatility.png'):
     """Plot GARCH model results"""
     fig, axes = plt.subplots(3, 2, figsize=(14, 12))
 
-    cond_vol = results.conditional_volatility
+    cond_vol = results.conditional_volatility / 100   # back to decimal returns
     dates = returns.index
 
     
