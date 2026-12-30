@@ -32,7 +32,8 @@ def simulate_gbm(S0, mu, sigma, T, n_steps, n_paths, seed=42):
 
     for t in range(1, n_steps + 1):
         dW = np.random.normal(0, np.sqrt(dt), n_paths)
-        paths[t] = paths[t-1] * np.exp((mu - 0.5 * sigma**2) * dt + sigma * dW)
+        # mu is the mean LOG return, which already includes the -0.5*sigma^2 term
+        paths[t] = paths[t-1] * np.exp(mu * dt + sigma * dW)
 
     time_grid = np.linspace(0, T, n_steps + 1)
     return paths, time_grid
