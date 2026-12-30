@@ -5,8 +5,9 @@ import os
 
 plt.style.use('seaborn-v0_8')
 
-def monte_carlo_var(portfolio_value, mu, sigma, T=1/252, n_sims=10000, seed=42):
-    """Calculate Value at Risk using Monte Carlo"""
+def monte_carlo_var(portfolio_value, mu, sigma, T=1, n_sims=10000, seed=42):
+    """Calculate Value at Risk using Monte Carlo.
+    mu and sigma are DAILY; T is the horizon in trading days (1 = one-day VaR)."""
     np.random.seed(seed)
 
     terminal_returns = np.random.normal(mu * T, sigma * np.sqrt(T), n_sims)
@@ -29,8 +30,8 @@ def monte_carlo_var(portfolio_value, mu, sigma, T=1/252, n_sims=10000, seed=42):
 
     return {'var_95': var_95, 'var_99': var_99, 'es_95': es_95, 'es_99': es_99}, losses, terminal_values
 
-def plot_risk(losses, terminal_values, portfolio_value, risk_metrics,
-              save_path='results/monte_carlo_paths.png'):
+def plot_risk(losses, terminal_values, portfolio_value, risk_metrics, daily_mu, daily_sigma,
+              save_path='results/monte_carlo_var.png'):
     """Plot Monte Carlo risk analysis"""
     fig, axes = plt.subplots(2, 2, figsize=(14, 10))
 
@@ -69,8 +70,7 @@ def plot_risk(losses, terminal_values, portfolio_value, risk_metrics,
     horizons = [1, 5, 10, 21]
     var_list = []
     for h in horizons:
-        T = h / 252
-        sim_returns = np.random.normal(0, 0.02 * np.sqrt(T), 10000)
+        sim_returns = np.random.normal(daily_mu * h, daily_sigma * np.sqrt(h), 10000)
         sim_losses = portfolio_value * (1 - np.exp(sim_returns))
         var_list.append(np.percentile(sim_losses, 95))
 
@@ -95,7 +95,7 @@ if __name__ == "__main__":
 
     portfolio_value = 100000
     risk_metrics, losses, terminal_values = monte_carlo_var(portfolio_value, daily_mu, daily_sigma)
-    plot_risk(losses, terminal_values, portfolio_value, risk_metrics)
+    plot_risk(losses, terminal_values, portfolio_value, risk_metrics, daily_mu, daily_sigma)
 
     pd.DataFrame({'Loss': losses, 'Terminal_Value': terminal_values}).to_csv('data/monte_carlo_risk.csv', index=False)
     print(f"\nSaved to: data/monte_carlo_risk.csv")
