@@ -49,7 +49,7 @@ def convergence_analysis(S, K, T, r, sigma, max_sims=50000, step=1000, seed=42):
 
     return pd.DataFrame({'n_simulations': list(n_range), 'price': prices, 'std_error': std_errors})
 
-def plot_mc(results, S_T, discounted, conv_df, save_path='results/monte_carlo_paths.png'):
+def plot_mc(results, S_T, discounted, conv_df, save_path='results/monte_carlo_option_pricing.png'):
     """Plot Monte Carlo results"""
     fig, axes = plt.subplots(2, 2, figsize=(14, 10))
 
