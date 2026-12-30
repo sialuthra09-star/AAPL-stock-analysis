@@ -21,11 +21,12 @@ def download_aapl_data(start_date=None, end_date=None):
         Historical stock data
     """
     
+       # Fixed dates so results can be reproduced (499 trading days, 26 Aug 2024 to 21 Aug 2026).
+    # yfinance's end date is exclusive.
     if end_date is None:
-        end_date = datetime.now().strftime('%Y-%m-%d')
+        end_date = '2026-08-22'
     if start_date is None:
-        start_date = (datetime.now() - timedelta(days=2*365)).strftime('%Y-%m-%d')
-
+        start_date = '2024-08-26'
     print(f"Downloading AAPL data from {start_date} to {end_date}...")
 
     
